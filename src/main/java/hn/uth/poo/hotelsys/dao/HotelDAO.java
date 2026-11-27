@@ -1,0 +1,8 @@
+package hn.uth.poo.hotelsys.dao;
+import hn.uth.poo.hotelsys.conexion.ConexionSQLite;import java.sql.*;import java.util.*;
+public class HotelDAO {
+ public record HabitacionFila(int id,int numero,int piso,String tipo,int capacidad,String estado){}
+ public List<HabitacionFila> listarHabitaciones(){List<HabitacionFila> l=new ArrayList<>();try(Connection c=ConexionSQLite.abrir();PreparedStatement p=c.prepareStatement("SELECT * FROM habitacion ORDER BY numero");ResultSet r=p.executeQuery()){while(r.next())l.add(new HabitacionFila(r.getInt("id"),r.getInt("numero"),r.getInt("piso"),r.getString("tipo"),r.getInt("capacidad"),r.getString("estado")));return l;}catch(SQLException e){throw new RuntimeException(e);}}
+ public void guardarHabitacion(Integer id,int numero,int piso,String tipo,int capacidad,String estado){String q=id==null?"INSERT INTO habitacion(numero,piso,tipo,capacidad,estado) VALUES(?,?,?,?,?)":"UPDATE habitacion SET numero=?,piso=?,tipo=?,capacidad=?,estado=? WHERE id=?";try(Connection c=ConexionSQLite.abrir();PreparedStatement p=c.prepareStatement(q)){p.setInt(1,numero);p.setInt(2,piso);p.setString(3,tipo);p.setInt(4,capacidad);p.setString(5,estado);if(id!=null)p.setInt(6,id);p.executeUpdate();}catch(SQLException e){throw new RuntimeException("No se pudo guardar habitación: "+e.getMessage(),e);}}
+ public void eliminarHabitacion(int id){try(Connection c=ConexionSQLite.abrir();PreparedStatement p=c.prepareStatement("DELETE FROM habitacion WHERE id=?")){p.setInt(1,id);p.executeUpdate();}catch(SQLException e){throw new RuntimeException("No se puede eliminar una habitación relacionada con reservaciones.",e);}}
+}
