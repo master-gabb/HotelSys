@@ -1,0 +1,10 @@
+package hn.uth.poo.hotelsys.integracion;
+import hn.uth.poo.hotelsys.conexion.ConexionSQLite;import com.fasterxml.jackson.databind.*;import java.net.*;import java.net.http.*;import java.sql.*;import java.time.*;
+public class ServicioTipoCambio {
+ private final ObjectMapper mapper=new ObjectMapper(); private final HttpClient client=HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(8)).build();
+ public record Cambio(double hnl,String fecha,boolean actualizado){}
+ public Cambio actualizar(){try{HttpRequest req=HttpRequest.newBuilder(URI.create("https://open.er-api.com/v6/latest/USD")).timeout(java.time.Duration.ofSeconds(12)).GET().build();HttpResponse<String> res=client.send(req,HttpResponse.BodyHandlers.ofString());if(res.statusCode()!=200)throw new RuntimeException("HTTP "+res.statusCode());JsonNode j=mapper.readTree(res.body());if(!"success".equals(j.path("result").asText()))throw new RuntimeException("Respuesta API inválida");double v=j.path("rates").path("HNL").asDouble(0);String f=j.path("time_last_update_utc").asText("");if(v<=0||f.isBlank())throw new RuntimeException("Faltan campos del tipo de cambio");guardar(v,f);return new Cambio(v,f,true);}catch(Exception e){return ultimo().map(c->new Cambio(c.hnl(),c.fecha(),false)).orElseThrow(()->new RuntimeException("No hay conexión y tampoco existe un tipo de cambio guardado: "+e.getMessage()));}}
+ private void guardar(double v,String f)throws SQLException{try(Connection c=ConexionSQLite.abrir();PreparedStatement p=c.prepareStatement("INSERT INTO tipo_cambio(moneda,valor,fecha_consulta) VALUES('USD/HNL',?,?)")){p.setDouble(1,v);p.setString(2,f);p.executeUpdate();}}
+ public java.util.Optional<Cambio> ultimo(){try(Connection c=ConexionSQLite.abrir();PreparedStatement p=c.prepareStatement("SELECT valor,fecha_consulta FROM tipo_cambio ORDER BY id DESC LIMIT 1");ResultSet r=p.executeQuery()){return r.next()?java.util.Optional.of(new Cambio(r.getDouble(1),r.getString(2),false)):java.util.Optional.empty();}catch(SQLException e){return java.util.Optional.empty();}}
+ public double convertirAHNL(double usd,double cambio){return usd*cambio;}
+}
