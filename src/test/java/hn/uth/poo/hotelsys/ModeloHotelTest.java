@@ -1,0 +1,3 @@
+package hn.uth.poo.hotelsys;
+import hn.uth.poo.hotelsys.modelo.*;import org.junit.jupiter.api.Test;import static org.junit.jupiter.api.Assertions.*;
+class ModeloHotelTest{@Test void mapaEvitaHabitacionDuplicada(){Hotel h=new Hotel("Hotel Brisas de Tela");h.agregarHabitacion(new Suite(1,101,1,EstadoHabitacion.DISPONIBLE));assertTrue(h.buscarPorNumero(101).isPresent());assertThrows(IllegalArgumentException.class,()->h.agregarHabitacion(new Suite(2,101,1,EstadoHabitacion.DISPONIBLE)));}@Test void listaFiltraDisponibles(){Hotel h=new Hotel("Hotel Brisas de Tela");h.agregarHabitacion(new Suite(1,101,1,EstadoHabitacion.DISPONIBLE));h.agregarHabitacion(new Suite(2,102,1,EstadoHabitacion.OCUPADA));assertEquals(1,h.disponibles().size());}}
