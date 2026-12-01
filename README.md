@@ -15,6 +15,4 @@ Aplicación de escritorio Java 17 + Swing MDI + SQLite/JDBC + Jackson/HttpClient
 
 ## Funcionalidades
 Habitaciones, huéspedes, reservaciones, entrada/salida/cancelación, consumos y cobro, consultas, tipo de cambio USD/HNL y publicación JSONPlaceholder.
-
-## Importante
-Antes de entregar, el equipo debe ejecutar las pruebas en su equipo, completar `docs/integrantes.md`, reemplazar los campos pendientes del informe y añadir capturas auténticas y evidencia de la demostración. JSONPlaceholder simula la recepción de datos y no conserva los cambios.
+ 
