@@ -7,62 +7,8 @@ public class VentanaPrincipal extends JFrame {
  private void addMenu(JMenu m,String title,Runnable r){JMenuItem i=new JMenuItem(title);i.addActionListener(e->safe(r));m.add(i);}
  private void safe(Runnable r){try{r.run();}catch(Exception e){JOptionPane.showMessageDialog(this,e.getMessage(),"HotelSys",JOptionPane.ERROR_MESSAGE);}}
  private JInternalFrame frame(String title,int w,int h){JInternalFrame f=new JInternalFrame(title,true,true,true,true);f.setSize(w,h);f.setVisible(true);desktop.add(f);try{f.setSelected(true);}catch(Exception ignored){}return f;}
- private void habitaciones(){
-  JInternalFrame f=frame("Gestión de habitaciones",980,600);
-  JPanel p=new JPanel(new BorderLayout(8,8));
-  p.setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
-  DefaultTableModel model=new DefaultTableModel(new Object[]{"ID","Número","Piso","Tipo","Capacidad","Estado"},0){
-   public boolean isCellEditable(int r,int c){return false;}
-  };
-  JTable t=new JTable(model);
-  t.setRowHeight(28);
-  t.setFont(new Font("SansSerif",Font.PLAIN,13));
-  t.getTableHeader().setFont(new Font("SansSerif",Font.BOLD,13));
-  t.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-  t.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-  int[] widths={65,100,80,170,110,180};
-  for(int i=0;i<widths.length;i++)t.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
-  DefaultTableCellRenderer center=new DefaultTableCellRenderer();
-  center.setHorizontalAlignment(SwingConstants.CENTER);
-  for(int i:new int[]{0,1,2,4})t.getColumnModel().getColumn(i).setCellRenderer(center);
-  DefaultTableCellRenderer left=new DefaultTableCellRenderer();
-  left.setHorizontalAlignment(SwingConstants.LEFT);
-  t.getColumnModel().getColumn(3).setCellRenderer(left);
-  t.getColumnModel().getColumn(5).setCellRenderer(left);
-  t.setFillsViewportHeight(true);
-  Runnable load=()->{
-   model.setRowCount(0);
-   hotel.listarHabitaciones().forEach(x->model.addRow(new Object[]{x.id(),x.numero(),x.piso(),x.tipo(),x.capacidad(),x.estado()}));
-  };
-  JButton add=new JButton("Agregar habitación"),edit=new JButton("Cambiar estado"),del=new JButton("Eliminar"),refresh=new JButton("Actualizar");
-  add.addActionListener(e->safe(()->{
-   String n=JOptionPane.showInputDialog(f,"Número de habitación:");
-   if(n==null)return;
-   String tipo=(String)JOptionPane.showInputDialog(f,"Tipo de habitación:","Tipo",JOptionPane.QUESTION_MESSAGE,null,new String[]{"SENCILLA","DOBLE","SUITE"},"SENCILLA");
-   if(tipo==null)return;
-   int cap=tipo.equals("SENCILLA")?1:tipo.equals("DOBLE")?3:4;
-   hotel.guardarHabitacion(null,Integer.parseInt(n.trim()),1,tipo,cap,"DISPONIBLE");load.run();
-  }));
-  edit.addActionListener(e->safe(()->{
-   int row=t.getSelectedRow();if(row<0)throw new IllegalArgumentException("Seleccione una habitación.");
-   int id=Integer.parseInt(String.valueOf(model.getValueAt(row,0)));
-   String estado=(String)JOptionPane.showInputDialog(f,"Seleccione el estado:","Cambiar estado",JOptionPane.QUESTION_MESSAGE,null,new String[]{"DISPONIBLE","OCUPADA","MANTENIMIENTO"},model.getValueAt(row,5));
-   if(estado!=null)hotel.guardarHabitacion(id,Integer.parseInt(String.valueOf(model.getValueAt(row,1))),Integer.parseInt(String.valueOf(model.getValueAt(row,2))),(String)model.getValueAt(row,3),Integer.parseInt(String.valueOf(model.getValueAt(row,4))),estado);
-   load.run();
-  }));
-  del.addActionListener(e->safe(()->{
-   int row=t.getSelectedRow();if(row<0)throw new IllegalArgumentException("Seleccione una habitación.");
-   if(JOptionPane.showConfirmDialog(f,"¿Eliminar la habitación seleccionada?","Confirmar",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION){
-    hotel.eliminarHabitacion(Integer.parseInt(String.valueOf(model.getValueAt(row,0))));load.run();
-   }
-  }));
-  refresh.addActionListener(e->load.run());
-  JPanel buttons=new JPanel(new FlowLayout(FlowLayout.LEFT,8,5));
-  for(JButton b:new JButton[]{add,edit,del,refresh})buttons.add(b);
-  p.add(new JScrollPane(t),BorderLayout.CENTER);
-  p.add(buttons,BorderLayout.SOUTH);
-  f.setContentPane(p);f.setSize(1000,620);load.run();
- }
+ private void habitaciones(){JInternalFrame f=frame("Habitaciones",800,500);JPanel p=new JPanel(new BorderLayout());DefaultTableModel model=new DefaultTableModel(new Object[]{"ID","Número","Piso","Tipo","Capacidad","Estado"},0);JTable t=new JTable(model);Runnable load=()->{model.setRowCount(0);hotel.listarHabitaciones().forEach(x->model.addRow(new Object[]{x.id(),x.numero(),x.piso(),x.tipo(),x.capacidad(),x.estado()}));};JButton add=new JButton("Agregar"),edit=new JButton("Editar"),del=new JButton("Eliminar"),refresh=new JButton("Actualizar");add.addActionListener(e->safe(()->{String n=JOptionPane.showInputDialog(f,"Número");if(n==null)return;String tipo=(String)JOptionPane.showInputDialog(f,"Tipo","Tipo",JOptionPane.QUESTION_MESSAGE,null,new String[]{"SENCILLA","DOBLE","SUITE"},"SENCILLA");if(tipo==null)return;int cap=tipo.equals("SENCILLA")?1:tipo.equals("DOBLE")?3:4;hotel.guardarHabitacion(null,Integer.parseInt(n),1,tipo,cap,"DISPONIBLE");load.run();}));edit.addActionListener(e->safe(()->{int row=t.getSelectedRow();if(row<0)return;int id=(int)model.getValueAt(row,0);String estado=(String)JOptionPane.showInputDialog(f,"Estado","Editar",JOptionPane.QUESTION_MESSAGE,null,new String[]{"DISPONIBLE","OCUPADA","MANTENIMIENTO"},model.getValueAt(row,5));if(estado!=null)hotel.guardarHabitacion(id,(int)model.getValueAt(row,1),(int)model.getValueAt(row,2),(String)model.getValueAt(row,3),(int)model.getValueAt(row,4),estado);load.run();}));del.addActionListener(e->safe(()->{int row=t.getSelectedRow();if(row>=0)hotel.eliminarHabitacion((int)model.getValueAt(row,0));load.run();}));refresh.addActionListener(e->load.run());JPanel buttons=new JPanel();for(JButton b:new JButton[]{add,edit,del,refresh})buttons.add(b);p.add(new JScrollPane(t));p.add(buttons,BorderLayout.SOUTH);f.setContentPane(p);load.run();}
+
  private void huespedes(){
   JInternalFrame f=frame("Gestión de huéspedes",900,560);
   JPanel root=new JPanel(new BorderLayout(10,10)); root.setBorder(BorderFactory.createEmptyBorder(12,12,12,12));
@@ -171,3 +117,4 @@ public class VentanaPrincipal extends JFrame {
   }
  }
 }
+
